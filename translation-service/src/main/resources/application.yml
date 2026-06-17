@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: translation-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: translation-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 20
+      properties:
+        session.timeout.ms: 60000
+        heartbeat.interval.ms: 20000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+
+server:
+  port: 8083
+
+python:
+  business-service:
+    url: ${PYTHON_BUSINESS_SERVICE_URL:http://localhost:8090}
+
+translation:
+  deepl:
+    api-key: ${DEEPL_API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [traceId=%X{traceId}] %-5level %logger{36} - %msg%n"
+  level:
+    com.docprocessing: DEBUG
+    org.springframework.kafka: INFO

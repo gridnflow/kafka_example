@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: upload-service
+          uri: http://${UPLOAD_SERVICE_HOST:upload-service}:8081
+          predicates:
+            - Path=/api/v1/upload/**
+
+        - id: metadata-extraction-service
+          uri: http://${METADATA_SERVICE_HOST:metadata-extraction-service}:8082
+          predicates:
+            - Path=/api/v1/metadata/**
+
+        - id: translation-service
+          uri: http://${TRANSLATION_SERVICE_HOST:translation-service}:8083
+          predicates:
+            - Path=/api/v1/translation/**
+
+        - id: storage-service
+          uri: http://${STORAGE_SERVICE_HOST:storage-service}:8084
+          predicates:
+            - Path=/api/v1/storage/**
+
+        - id: notification-service
+          uri: http://${NOTIFICATION_SERVICE_HOST:notification-service}:8085
+          predicates:
+            - Path=/api/v1/notification/**
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    gateway:
+      enabled: true
